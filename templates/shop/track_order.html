@@ -1,0 +1,102 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}پیگیری سفارش{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">📦 پیگیری سفارش</h2>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="get" class="d-flex gap-3">
+                <input type="text" name="code" class="form-control form-control-lg"
+                       placeholder="کد رهگیری را وارد کنید..." value="{{ tracking_code }}">
+                <button type="submit" class="btn btn-primary btn-lg">جستجو</button>
+            </form>
+        </div>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger mt-3">{{ error }}</div>
+    {% endif %}
+
+    {% if order %}
+        <div class="card mt-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">سفارش #{{ order.order_number }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>کد رهگیری:</strong> <span class="badge bg-dark">{{ order.tracking_code }}</span></p>
+                        <p><strong>تاریخ ثبت:</strong> {{ order.created|date:"Y/m/d H:i" }}</p>
+                        <p><strong>مبلغ:</strong> {{ order.total_price|floatformat:0 }} تومان</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>وضعیت:</strong>
+                            <span class="badge
+                                {% if order.status == 'paid' %}bg-success
+                                {% elif order.status == 'pending' %}bg-warning
+                                {% elif order.status == 'shipped' %}bg-primary
+                                {% elif order.status == 'delivered' %}bg-success
+                                {% elif order.status == 'cancelled' %}bg-danger
+                                {% else %}bg-secondary{% endif %}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </p>
+                        {% if order.estimated_delivery %}
+                            <p><strong>تخمین تحویل:</strong> {{ order.estimated_delivery|date:"Y/m/d H:i" }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- نوار پیشرفت وضعیت -->
+                <div class="mt-4">
+                    <h5>وضعیت سفارش</h5>
+                    <div class="progress" style="height: 30px;">
+                        <div class="progress-bar
+                            {% if order.status == 'pending' %}bg-warning
+                            {% elif order.status == 'processing' %}bg-info
+                            {% elif order.status == 'shipped' %}bg-primary
+                            {% elif order.status == 'delivered' %}bg-success
+                            {% elif order.status == 'cancelled' %}bg-danger
+                            {% else %}bg-secondary{% endif %}"
+                            style="width: {% if order.status == 'pending' %}25{% elif order.status == 'processing' %}50{% elif order.status == 'shipped' %}75{% elif order.status == 'delivered' %}100{% else %}0{% endif %}%;">
+                            {{ order.get_status_display }}
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <span>⏳ در انتظار</span>
+                        <span>🔄 پردازش</span>
+                        <span>🚚 ارسال</span>
+                        <span>✅ تحویل</span>
+                    </div>
+                </div>
+
+                <!-- آیتم‌های سفارش -->
+                <div class="mt-4">
+                    <h5>آیتم‌های سفارش</h5>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>محصول</th>
+                                <th>تعداد</th>
+                                <th>قیمت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                                <tr>
+                                    <td>{{ item.product.name }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>{{ item.total_price|floatformat:0 }} تومان</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

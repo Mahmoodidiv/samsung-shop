@@ -1,0 +1,146 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load static %}
+
+{% block title %}داشبورد مدیریت{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">📊 داشبورد مدیریت</h2>
+
+    <!-- کارت‌های آماری -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center bg-primary text-white">
+                <div class="card-body">
+                    <h3>{{ total_products }}</h3>
+                    <p>📦 محصولات</p>
+                    <small class="text-white-50">{{ low_stock_products }} عدد موجودی کم</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <h3>{{ total_orders }}</h3>
+                    <p>📋 سفارشات</p>
+                    <small class="text-white-50">{{ pending_orders }} در انتظار</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-info text-white">
+                <div class="card-body">
+                    <h3>{{ total_users }}</h3>
+                    <p>👤 کاربران</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-warning text-dark">
+                <div class="card-body">
+                    <h3>{{ total_revenue|floatformat:0 }}</h3>
+                    <p>💰 درآمد کل (تومان)</p>
+                    <small class="text-muted">{{ today_orders }} سفارش امروز</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- کارت‌های دوم -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center bg-danger text-white">
+                <div class="card-body">
+                    <h3>{{ pending_orders }}</h3>
+                    <p>⏳ سفارش در انتظار</p>
+                    <a href="{% url 'admin_panel:orders' %}" class="btn btn-light btn-sm mt-2">مدیریت</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-secondary text-white">
+                <div class="card-body">
+                    <h3>{{ total_categories }}</h3>
+                    <p>📂 دسته‌بندی‌ها</p>
+                    <a href="{% url 'admin_panel:categories' %}" class="btn btn-light btn-sm mt-2">مدیریت</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-dark text-white">
+                <div class="card-body">
+                    <h3>{{ total_reviews }}</h3>
+                    <p>💬 نظرات</p>
+                    <small class="text-white-50">{{ pending_reviews }} در انتظار تایید</small>
+                    <br>
+                    <a href="{% url 'admin_panel:reviews' %}" class="btn btn-light btn-sm mt-2">مدیریت</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <h3>{{ today_orders }}</h3>
+                    <p>📅 سفارش امروز</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- جدول‌ها -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5>🏆 پرفروش‌ترین محصولات</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        {% for product in top_products %}
+                            <li class="list-group-item d-flex justify-content-between">
+                                {{ product.product__name }}
+                                <span class="badge bg-primary">{{ product.total_sold }} عدد</span>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item text-center">هنوز محصولی فروخته نشده است.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5>📋 آخرین سفارشات</h5>
+                </div>
+                <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                    <ul class="list-group">
+                        {% for order in recent_orders %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>#{{ order.order_number }}</strong>
+                                    <small class="text-muted d-block">{{ order.user.username }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge
+                                        {% if order.status == 'paid' %}bg-success
+                                        {% elif order.status == 'pending' %}bg-warning
+                                        {% elif order.status == 'shipped' %}bg-primary
+                                        {% elif order.status == 'delivered' %}bg-info
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                    <br>
+                                    <small>{{ order.total_price|floatformat:0 }} تومان</small>
+                                </div>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item text-center">سفارشی ثبت نشده است.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}مدیریت محصولات{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>📦 مدیریت محصولات</h2>
+        <a href="{% url 'admin_panel:product_add' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> افزودن محصول جدید
+        </a>
+    </div>
+
+    <!-- فیلتر و جستجو -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" name="search" class="form-control" placeholder="جستجو..." value="{{ search }}">
+                </div>
+                <div class="col-md-2">
+                    <select name="category" class="form-select">
+                        <option value="">همه دسته‌ها</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>
+                                {{ cat.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-select">
+                        <option value="">همه</option>
+                        <option value="available" {% if selected_status == 'available' %}selected{% endif %}>موجود</option>
+                        <option value="unavailable" {% if selected_status == 'unavailable' %}selected{% endif %}>ناموجود</option>
+                        <option value="featured" {% if selected_status == 'featured' %}selected{% endif %}>ویژه</option>
+                        <option value="low_stock" {% if selected_status == 'low_stock' %}selected{% endif %}>موجودی کم</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="sort" class="form-select">
+                        <option value="-created" {% if sort == '-created' %}selected{% endif %}>جدیدترین</option>
+                        <option value="created" {% if sort == 'created' %}selected{% endif %}>قدیمی‌ترین</option>
+                        <option value="price" {% if sort == 'price' %}selected{% endif %}>ارزان‌ترین</option>
+                        <option value="-price" {% if sort == '-price' %}selected{% endif %}>گران‌ترین</option>
+                        <option value="name" {% if sort == 'name' %}selected{% endif %}>الفبایی</option>
+                        <option value="stock" {% if sort == 'stock' %}selected{% endif %}>موجودی</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">فیلتر</button>
+                </div>
+                <div class="col-md-1">
+                    <a href="{% url 'admin_panel:products' %}" class="btn btn-secondary w-100">حذف</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="text-muted mb-2">تعداد: {{ total_products }} محصول</div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>تصویر</th>
+                    <th>نام</th>
+                    <th>دسته</th>
+                    <th>قیمت</th>
+                    <th>موجودی</th>
+                    <th>وضعیت</th>
+                    <th>ویژه</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td>{{ forloop.counter0|add:products.start_index }}</td>
+                        <td>
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" style="width: 50px; height: 50px; object-fit: cover;">
+                            {% else %}
+                                <span class="text-muted">بدون تصویر</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.category.name }}</td>
+                        <td>{{ product.price|floatformat:0 }} تومان</td>
+                        <td>
+                            {% if product.stock <= 5 and product.stock > 0 %}
+                                <span class="badge bg-warning">{{ product.stock }}</span>
+                            {% elif product.stock == 0 %}
+                                <span class="badge bg-danger">۰</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ product.stock }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.is_available %}
+                                <span class="badge bg-success">موجود</span>
+                            {% else %}
+                                <span class="badge bg-danger">ناموجود</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.is_featured %}
+                                <span class="badge bg-warning">⭐ ویژه</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'admin_panel:product_edit' product.id %}" class="btn btn-primary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'admin_panel:product_toggle' product.id %}" class="btn btn-secondary">
+                                    <i class="fas fa-sync"></i>
+                                </a>
+                                <a href="{% url 'admin_panel:product_delete' product.id %}" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center">محصولی یافت نشد.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- صفحه‌بندی -->
+    {% if products.has_other_pages %}
+        <nav>
+            <ul class="pagination">
+                {% if products.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page=1">&laquo;</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}">قبلی</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ products.number }}</span></li>
+                {% if products.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}">بعدی</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ products.paginator.num_pages }}">&raquo;</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

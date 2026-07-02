@@ -1,0 +1,51 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}مدیریت سفارشات{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">📋 مدیریت سفارشات</h2>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>شماره</th>
+                <th>کاربر</th>
+                <th>قیمت</th>
+                <th>وضعیت</th>
+                <th>تاریخ</th>
+                <th>عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td>#{{ order.order_number }}</td>
+                    <td>{{ order.user.username }}</td>
+                    <td>{{ order.total_price|floatformat:0 }} تومان</td>
+                    <td>
+                        <span class="badge 
+                            {% if order.status == 'paid' %}bg-success
+                            {% elif order.status == 'pending' %}bg-warning
+                            {% elif order.status == 'shipped' %}bg-primary
+                            {% elif order.status == 'delivered' %}bg-info
+                            {% else %}bg-secondary{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ order.created|date:"Y/m/d H:i" }}</td>
+                    <td>
+                        <a href="{% url 'admin:shop_order_change' order.id %}" target="_blank" class="btn btn-sm btn-primary">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">سفارشی یافت نشد.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

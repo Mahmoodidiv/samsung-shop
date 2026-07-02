@@ -1,0 +1,41 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}افزودن دسته‌بندی جدید{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>➕ افزودن دسته‌بندی جدید</h2>
+        <a href="{% url 'admin_panel:categories' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-right"></i> بازگشت
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">نام دسته‌بندی *</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">اسلاگ (URL)</label>
+                            <input type="text" name="slug" class="form-control" placeholder="خالی بگذارید خودکار ساخته شود">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save"></i> ذخیره دسته‌بندی
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

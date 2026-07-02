@@ -1,0 +1,113 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}مدیریت کاربران{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>👤 مدیریت کاربران</h2>
+        <span class="badge bg-primary">{{ total_users }} کاربر</span>
+    </div>
+
+    <!-- فیلتر -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="search" class="form-control" placeholder="جستجو..." value="{{ search }}">
+                </div>
+                <div class="col-md-2">
+                    <select name="role" class="form-select">
+                        <option value="">همه</option>
+                        <option value="staff" {% if role == 'staff' %}selected{% endif %}>ادمین</option>
+                        <option value="active" {% if role == 'active' %}selected{% endif %}>فعال</option>
+                        <option value="inactive" {% if role == 'inactive' %}selected{% endif %}>مسدود</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">فیلتر</button>
+                </div>
+                <div class="col-md-1">
+                    <a href="{% url 'admin_panel:users' %}" class="btn btn-secondary w-100">حذف</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>نام کاربری</th>
+                    <th>نام کامل</th>
+                    <th>ایمیل</th>
+                    <th>نقش</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ عضویت</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ forloop.counter0|add:users.start_index }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.get_full_name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            {% if user.is_staff %}
+                                <span class="badge bg-primary">ادمین</span>
+                            {% else %}
+                                <span class="badge bg-secondary">کاربر</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.is_active %}
+                                <span class="badge bg-success">فعال</span>
+                            {% else %}
+                                <span class="badge bg-danger">مسدود</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.date_joined|date:"Y/m/d" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'admin_panel:user_detail' user.id %}" class="btn btn-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'admin_panel:user_block' user.id %}" class="btn btn-secondary">
+                                    <i class="fas fa-{% if user.is_active %}ban{% else %}check{% endif %}"></i>
+                                </a>
+                                <a href="{% url 'admin_panel:user_make_staff' user.id %}" class="btn btn-warning">
+                                    <i class="fas fa-user-cog"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center">کاربری یافت نشد.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- صفحه‌بندی -->
+    {% if users.has_other_pages %}
+        <nav>
+            <ul class="pagination">
+                {% if users.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page=1">&laquo;</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ users.previous_page_number }}">قبلی</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ users.number }}</span></li>
+                {% if users.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ users.next_page_number }}">بعدی</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ users.paginator.num_pages }}">&raquo;</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}ویرایش محصول{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>✏️ ویرایش محصول: {{ product.name }}</h2>
+        <a href="{% url 'admin_panel:products' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-right"></i> بازگشت
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">نام محصول *</label>
+                            <input type="text" name="name" class="form-control" value="{{ product.name }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">اسلاگ (URL)</label>
+                            <input type="text" name="slug" class="form-control" value="{{ product.slug }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">دسته‌بندی *</label>
+                            <select name="category" class="form-select" required>
+                                {% for cat in categories %}
+                                    <option value="{{ cat.id }}" {% if cat.id == product.category.id %}selected{% endif %}>
+                                        {{ cat.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">موجودی *</label>
+                            <input type="number" name="stock" class="form-control" value="{{ product.stock }}" required min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">قیمت (تومان) *</label>
+                            <input type="number" name="price" class="form-control" value="{{ product.price }}" required min="0">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">قیمت تخفیف</label>
+                            <input type="number" name="discount_price" class="form-control" value="{{ product.discount_price|default:'' }}" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">توضیحات</label>
+                    <textarea name="description" class="form-control" rows="5">{{ product.description }}</textarea>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">تصویر اصلی</label>
+                            {% if product.image %}
+                                <br><img src="{{ product.image.url }}" style="max-height: 100px;">
+                            {% endif %}
+                            <input type="file" name="image" class="form-control" accept="image/*">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">تصویر دوم</label>
+                            {% if product.image2 %}
+                                <br><img src="{{ product.image2.url }}" style="max-height: 100px;">
+                            {% endif %}
+                            <input type="file" name="image2" class="form-control" accept="image/*">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">تصویر سوم</label>
+                            {% if product.image3 %}
+                                <br><img src="{{ product.image3.url }}" style="max-height: 100px;">
+                            {% endif %}
+                            <input type="file" name="image3" class="form-control" accept="image/*">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-check mb-3">
+                            <input type="checkbox" name="is_available" class="form-check-input" id="is_available" {% if product.is_available %}checked{% endif %}>
+                            <label class="form-check-label" for="is_available">موجود</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check mb-3">
+                            <input type="checkbox" name="is_featured" class="form-check-input" id="is_featured" {% if product.is_featured %}checked{% endif %}>
+                            <label class="form-check-label" for="is_featured">محصول ویژه</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save"></i> ذخیره تغییرات
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

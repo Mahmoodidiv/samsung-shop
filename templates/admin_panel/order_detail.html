@@ -1,0 +1,94 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}جزئیات سفارش #{{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>📄 جزئیات سفارش #{{ order.order_number }}</h2>
+        <a href="{% url 'admin_panel:orders' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-right"></i> بازگشت
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <!-- آیتم‌های سفارش -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>📦 آیتم‌های سفارش</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>محصول</th>
+                                <th>تعداد</th>
+                                <th>قیمت واحد</th>
+                                <th>جمع</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                                <tr>
+                                    <td>{{ item.product.name }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>{{ item.price|floatformat:0 }} تومان</td>
+                                    <td>{{ item.total_price|floatformat:0 }} تومان</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">قیمت کل:</td>
+                                <td class="fw-bold text-danger">{{ order.total_price|floatformat:0 }} تومان</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- اطلاعات سفارش -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>👤 اطلاعات سفارش</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>نام:</strong> {{ order.first_name }} {{ order.last_name }}</p>
+                    <p><strong>ایمیل:</strong> {{ order.email }}</p>
+                    <p><strong>تلفن:</strong> {{ order.phone }}</p>
+                    <p><strong>آدرس:</strong> {{ order.address }}</p>
+                    <p><strong>شهر:</strong> {{ order.city }}</p>
+                    <p><strong>کد پستی:</strong> {{ order.postal_code }}</p>
+                    <hr>
+                    <p><strong>تاریخ ثبت:</strong> {{ order.created|date:"Y/m/d H:i" }}</p>
+                </div>
+            </div>
+
+            <!-- تغییر وضعیت -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>🔧 تغییر وضعیت</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'admin_panel:order_status_change' order.id %}">
+                        {% csrf_token %}
+                        <select name="status" class="form-select mb-2">
+                            {% for key, value in order.STATUS_CHOICES %}
+                                <option value="{{ key }}" {% if key == order.status %}selected{% endif %}>
+                                    {{ value }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-save"></i> تغییر وضعیت
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

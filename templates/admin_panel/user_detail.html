@@ -1,0 +1,122 @@
+{% extends 'admin_panel/base_admin.html' %}
+
+{% block title %}جزئیات کاربر {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>👤 جزئیات کاربر: {{ user.username }}</h2>
+        <a href="{% url 'admin_panel:users' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-right"></i> بازگشت
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-circle fa-6x text-primary mb-3"></i>
+                    <h4>{{ user.get_full_name|default:user.username }}</h4>
+                    <p class="text-muted">{{ user.email }}</p>
+                    <hr>
+                    <p><strong>نقش:</strong> {% if user.is_staff %}ادمین{% else %}کاربر عادی{% endif %}</p>
+                    <p><strong>وضعیت:</strong> {% if user.is_active %}فعال{% else %}مسدود{% endif %}</p>
+                    <p><strong>تاریخ عضویت:</strong> {{ user.date_joined|date:"Y/m/d H:i" }}</p>
+                    <p><strong>تعداد سفارشات:</strong> {{ user.orders.count }}</p>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'admin_panel:user_block' user.id %}" class="btn btn-secondary">
+                            {% if user.is_active %}🚫 مسدود کردن{% else %}✅ فعال کردن{% endif %}
+                        </a>
+                        <a href="{% url 'admin_panel:user_make_staff' user.id %}" class="btn btn-warning">
+                            {% if user.is_staff %}👤 تبدیل به کاربر عادی{% else %}👑 تبدیل به ادمین{% endif %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <!-- سفارشات کاربر -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>📋 سفارشات {{ user.username }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>شماره</th>
+                                    <th>مبلغ</th>
+                                    <th>وضعیت</th>
+                                    <th>تاریخ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                    <tr>
+                                        <td>#{{ order.order_number }}</td>
+                                        <td>{{ order.total_price|floatformat:0 }} تومان</td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if order.status == 'paid' %}bg-success
+                                                {% elif order.status == 'pending' %}bg-warning
+                                                {% elif order.status == 'shipped' %}bg-primary
+                                                {% elif order.status == 'delivered' %}bg-success
+                                                {% else %}bg-secondary{% endif %}">
+                                                {{ order.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>{{ order.created|date:"Y/m/d" }}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr><td colspan="4" class="text-center">سفارشی ثبت نشده</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- نظرات کاربر -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>💬 نظرات {{ user.username }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>محصول</th>
+                                    <th>امتیاز</th>
+                                    <th>نظر</th>
+                                    <th>وضعیت</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for review in reviews %}
+                                    <tr>
+                                        <td>{{ review.product.name }}</td>
+                                        <td>{{ review.rating }}/5 ⭐</td>
+                                        <td>{{ review.comment|truncatechars:30 }}</td>
+                                        <td>
+                                            {% if review.is_approved %}
+                                                <span class="badge bg-success">تایید</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">در انتظار</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr><td colspan="4" class="text-center">نظری ثبت نشده</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

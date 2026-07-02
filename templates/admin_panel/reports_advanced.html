@@ -1,0 +1,233 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% load static %}
+
+{% block title %}گزارشات پیشرفته{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">📊 گزارشات پیشرفته</h2>
+
+    <!-- نمودار فروش ماهانه -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>📈 فروش ماهانه</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <canvas id="monthlyRevenueChart"></canvas>
+                </div>
+                <div class="col-md-6">
+                    <canvas id="monthlyOrdersChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نمودار فروش روزانه -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>📊 فروش روزانه (۳۰ روز اخیر)</h5>
+        </div>
+        <div class="card-body">
+            <canvas id="dailyChart"></canvas>
+        </div>
+    </div>
+
+    <!-- نمودارهای دوم -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>🏆 پرفروش‌ترین محصولات</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="topProductsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>📊 وضعیت سفارشات</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// داده‌های جاوااسکریپت
+const months = {{ months|safe }};
+const monthlyOrders = {{ monthly_orders|safe }};
+const monthlyRevenue = {{ monthly_revenue|safe }};
+const dailyData = {{ daily_data|safe }};
+const topProducts = {{ top_products|safe }};
+const categorySales = {{ category_sales|safe }};
+const statusData = {{ status_data|safe }};
+
+// 1. نمودار فروش ماهانه
+new Chart(document.getElementById('monthlyRevenueChart'), {
+    type: 'bar',
+    data: {
+        labels: months,
+        datasets: [{
+            label: 'درآمد (تومان)',
+            data: monthlyRevenue,
+            backgroundColor: 'rgba(40, 167, 69, 0.6)',
+            borderColor: 'rgba(40, 167, 69, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            title: { display: true, text: 'درآمد ماهانه' }
+        },
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+
+// 2. نمودار تعداد سفارشات ماهانه
+new Chart(document.getElementById('monthlyOrdersChart'), {
+    type: 'bar',
+    data: {
+        labels: months,
+        datasets: [{
+            label: 'تعداد سفارشات',
+            data: monthlyOrders,
+            backgroundColor: 'rgba(0, 123, 255, 0.6)',
+            borderColor: 'rgba(0, 123, 255, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            title: { display: true, text: 'تعداد سفارشات ماهانه' }
+        },
+        scales: {
+            y: { beginAtZero: true, stepSize: 1 }
+        }
+    }
+});
+
+// 3. نمودار فروش روزانه
+new Chart(document.getElementById('dailyChart'), {
+    type: 'line',
+    data: {
+        labels: dailyData.map(d => d.date),
+        datasets: [
+            {
+                label: 'تعداد سفارشات',
+                data: dailyData.map(d => d.orders),
+                borderColor: 'rgba(0, 123, 255, 1)',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                fill: true,
+                tension: 0.4,
+                yAxisID: 'y'
+            },
+            {
+                label: 'درآمد (تومان)',
+                data: dailyData.map(d => d.revenue),
+                borderColor: 'rgba(40, 167, 69, 1)',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                fill: true,
+                tension: 0.4,
+                yAxisID: 'y1'
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            title: { display: true, text: 'فروش روزانه' },
+            legend: { position: 'top' }
+        },
+        scales: {
+            y: {
+                type: 'linear',
+                display: true,
+                position: 'left',
+                beginAtZero: true,
+                stepSize: 1
+            },
+            y1: {
+                type: 'linear',
+                display: true,
+                position: 'right',
+                beginAtZero: true,
+                grid: { drawOnChartArea: false }
+            }
+        }
+    }
+});
+
+// 4. نمودار پرفروش‌ترین محصولات
+new Chart(document.getElementById('topProductsChart'), {
+    type: 'bar',
+    data: {
+        labels: topProducts.map(p => p.product__name),
+        datasets: [{
+            label: 'تعداد فروخته شده',
+            data: topProducts.map(p => p.total_sold),
+            backgroundColor: 'rgba(255, 193, 7, 0.6)',
+            borderColor: 'rgba(255, 193, 7, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        indexAxis: 'y',
+        plugins: {
+            title: { display: true, text: 'پرفروش‌ترین محصولات' },
+            legend: { display: false }
+        },
+        scales: {
+            x: { beginAtZero: true, stepSize: 1 }
+        }
+    }
+});
+
+// 5. نمودار وضعیت سفارشات
+const statusLabels = statusData.map(s => s.status);
+const statusCounts = statusData.map(s => s.count);
+const statusColors = {
+    'در انتظار پرداخت': '#ffc107',
+    'در حال پردازش': '#17a2b8',
+    'ارسال شده': '#007bff',
+    'تحویل داده شده': '#28a745',
+    'لغو شده': '#dc3545'
+};
+const colors = statusLabels.map(s => statusColors[s] || '#6c757d');
+
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: statusLabels,
+        datasets: [{
+            data: statusCounts,
+            backgroundColor: colors,
+            borderColor: '#fff',
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            title: { display: true, text: 'وضعیت سفارشات' },
+            legend: { position: 'bottom' }
+        }
+    }
+});
+</script>
+{% endblock %}

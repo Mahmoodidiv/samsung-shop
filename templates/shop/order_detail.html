@@ -1,0 +1,130 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}جزئیات سفارش - فروشگاه محمودی{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📄 جزئیات سفارش #{{ order.order_number }}</h2>
+        <a href="{% url 'shop:order_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-right"></i> بازگشت
+        </a>
+    </div>
+
+    <!-- وضعیت سفارش -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-3">
+                    <div class="{% if order.status == 'pending' %}text-warning{% else %}text-success{% endif %}">
+                        <i class="fas fa-clock fa-2x"></i>
+                        <p class="mt-1">در انتظار</p>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="{% if order.status == 'processing' %}text-warning{% else %}text-muted{% endif %}">
+                        <i class="fas fa-cog fa-2x"></i>
+                        <p class="mt-1">پردازش</p>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="{% if order.status == 'shipped' %}text-primary{% else %}text-muted{% endif %}">
+                        <i class="fas fa-truck fa-2x"></i>
+                        <p class="mt-1">ارسال</p>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="{% if order.status == 'delivered' %}text-success{% else %}text-muted{% endif %}">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                        <p class="mt-1">تحویل</p>
+                    </div>
+                </div>
+            </div>
+            <div class="progress mt-3">
+                <div class="progress-bar
+                    {% if order.status == 'pending' %}bg-warning
+                    {% elif order.status == 'processing' %}bg-info
+                    {% elif order.status == 'shipped' %}bg-primary
+                    {% elif order.status == 'delivered' %}bg-success
+                    {% elif order.status == 'cancelled' %}bg-danger
+                    {% else %}bg-secondary{% endif %}"
+                    style="width: {% if order.status == 'pending' %}25{% elif order.status == 'processing' %}50{% elif order.status == 'shipped' %}75{% elif order.status == 'delivered' %}100{% else %}0{% endif %}%;">
+                    {{ order.get_status_display }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- آیتم‌های سفارش -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">📦 آیتم‌های سفارش</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>محصول</th>
+                                    <th>تعداد</th>
+                                    <th>قیمت واحد</th>
+                                    <th>جمع</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                    <tr>
+                                        <td>{{ item.product.name }}</td>
+                                        <td>{{ item.quantity }}</td>
+                                        <td>{{ item.price|floatformat:0 }} تومان</td>
+                                        <td>{{ item.total_price|floatformat:0 }} تومان</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold">قیمت کل:</td>
+                                    <td class="fw-bold text-danger">{{ order.total_price|floatformat:0 }} تومان</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- اطلاعات سفارش -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">👤 اطلاعات سفارش</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>نام:</strong> {{ order.first_name }} {{ order.last_name }}</p>
+                    <p><strong>ایمیل:</strong> {{ order.email }}</p>
+                    <p><strong>تلفن:</strong> {{ order.phone }}</p>
+                    <p><strong>آدرس:</strong> {{ order.address }}</p>
+                    <p><strong>شهر:</strong> {{ order.city }}</p>
+                    <p><strong>کد پستی:</strong> {{ order.postal_code }}</p>
+                    <hr>
+                    <p><strong>تاریخ ثبت:</strong> {{ order.created|date:"Y/m/d H:i" }}</p>
+                    <p><strong>وضعیت:</strong>
+                        <span class="badge
+                            {% if order.status == 'paid' %}bg-success
+                            {% elif order.status == 'pending' %}bg-warning
+                            {% elif order.status == 'processing' %}bg-info
+                            {% elif order.status == 'shipped' %}bg-primary
+                            {% elif order.status == 'delivered' %}bg-success
+                            {% elif order.status == 'cancelled' %}bg-danger
+                            {% else %}bg-secondary{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

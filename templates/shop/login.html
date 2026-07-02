@@ -1,0 +1,28 @@
+{% extends 'shop/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}ورود - فروشگاه محمودی{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">ورود به حساب کاربری</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <button type="submit" class="btn btn-primary w-100">ورود</button>
+                    </form>
+                    <div class="mt-3 text-center">
+                        <p>حساب کاربری ندارید؟ <a href="{% url 'shop:register' %}">ثبت نام کنید</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}علاقه‌مندی‌ها{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">❤️ علاقه‌مندی‌ها</h2>
+    
+    {% if wishlist_items %}
+        <div class="row">
+            {% for item in wishlist_items %}
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="card h-100 position-relative">
+                        <button class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2" 
+                                onclick="removeFromWishlist({{ item.product.id }})">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="card-body text-center">
+                            <h6>{{ item.product.name }}</h6>
+                            <p class="fw-bold">{{ item.product.final_price|floatformat:0 }} تومان</p>
+                            <a href="{{ item.product.get_absolute_url }}" class="btn btn-primary btn-sm">مشاهده</a>
+                            <button class="btn btn-success btn-sm add-to-cart" data-product-id="{{ item.product.id }}">
+                                <i class="fas fa-cart-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-heart fa-5x text-muted"></i>
+            <h3 class="mt-3">لیست علاقه‌مندی‌ها خالی است!</h3>
+            <p class="text-muted">محصولات مورد علاقه خود را به این لیست اضافه کنید.</p>
+            <a href="{% url 'shop:product_list' %}" class="btn btn-primary mt-3">مشاهده محصولات</a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function removeFromWishlist(productId) {
+    if (confirm('آیا از حذف این محصول از علاقه‌مندی‌ها مطمئن هستید؟')) {
+        window.location.href = '/wishlist/remove/' + productId + '/';
+    }
+}
+</script>
+{% endblock %}

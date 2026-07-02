@@ -1,0 +1,124 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}خانه - فروشگاه محمودی{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="p-5 mb-4 bg-light rounded-3">
+        <div class="container-fluid py-5 text-center">
+            <h1 class="display-5 fw-bold">به فروشگاه محمودی خوش آمدید</h1>
+            <p class="col-md-8 fs-4 mx-auto">بهترین محصولات با بهترین قیمت‌ها</p>
+            <a href="{% url 'shop:product_list' %}" class="btn btn-primary btn-lg">مشاهده محصولات</a>
+        </div>
+    </div>
+
+    <!-- Categories -->
+    {% if categories %}
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="text-center mb-4">دسته‌بندی‌ها</h2>
+            </div>
+            {% for category in categories %}
+                <div class="col-md-2 col-4 mb-3">
+                    <a href="{{ category.get_absolute_url }}" class="text-decoration-none">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-folder-open fa-2x"></i>
+                                <h6 class="card-title mt-2">{{ category.name }}</h6>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Featured Products -->
+    {% if featured_products %}
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-center mb-4">محصولات ویژه</h2>
+            </div>
+            {% for product in featured_products %}
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            {% if product.discount_price %}
+                                <p>
+                                    <del class="text-muted">{{ product.price|floatformat:0 }} تومان</del>
+                                    <span class="text-danger fw-bold">{{ product.final_price|floatformat:0 }} تومان</span>
+                                    <span class="badge bg-danger">{{ product.discount_percent }}%</span>
+                                </p>
+                            {% else %}
+                                <p class="fw-bold">{{ product.price|floatformat:0 }} تومان</p>
+                            {% endif %}
+                            <a href="{{ product.get_absolute_url }}" class="btn btn-primary btn-sm">مشاهده</a>
+                            <button class="btn btn-success btn-sm add-to-cart" data-product-id="{{ product.id }}">
+                                <i class="fas fa-cart-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Latest Products -->
+    {% if latest_products %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <h2 class="text-center mb-4">آخرین محصولات</h2>
+            </div>
+            {% for product in latest_products %}
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="fw-bold">{{ product.price|floatformat:0 }} تومان</p>
+                            <a href="{{ product.get_absolute_url }}" class="btn btn-primary btn-sm">مشاهده</a>
+                            <button class="btn btn-success btn-sm add-to-cart" data-product-id="{{ product.id }}">
+                                <i class="fas fa-cart-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('.add-to-cart').click(function() {
+        var productId = $(this).data('product-id');
+        var btn = $(this);
+
+        $.ajax({
+            url: '/cart/add/' + productId + '/',
+            method: 'POST',
+            data: {
+                'quantity': 1,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            success: function(response) {
+                if (response.success) {
+                    $('#cart-badge').text(response.cart_count);
+                    alert(response.message);
+                }
+            },
+            error: function() {
+                alert('مشکلی پیش آمد. لطفا دوباره تلاش کنید.');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
