@@ -5,18 +5,27 @@ from decouple import config
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
+# ============================================
+# SECURITY & DEBUG
+# ============================================
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = config('SECRET_KEY')
+SECRET_KEY = config('SECRET_KEY', default='django-insecure-your-secret-key-here')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = config('DEBUG', default=True, cast=bool)
+# برای محیط تولید (هاست) حتماً False کنید
+DEBUG = config('DEBUG', default=False, cast=bool)
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',')
+# دامنه‌های مجاز
+ALLOWED_HOSTS = [
+    'django-mahmoodi.chbkn.run',
+    'mahmoodi.shop',
+    'www.mahmoodi.shop',
+    'localhost',
+    '127.0.0.1',
+]
 
-# Application definition
+# ============================================
+# APPLICATION DEFINITION
+# ============================================
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -67,8 +76,12 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'mahmoodi_shop.wsgi.application'
 
-# Database
-# https://docs.djangoproject.com/en/6.0/ref/settings/#databases
+# ============================================
+# DATABASE
+# ============================================
+
+# برای هاست چابکان از PostgreSQL استفاده کنید (توصیه شده)
+# ولی SQLite هم برای تست کار میکنه
 
 DATABASES = {
     'default': {
@@ -77,20 +90,21 @@ DATABASES = {
     }
 }
 
-# اگر می‌خواهید از PostgreSQL استفاده کنید (برای پروژه‌های بزرگتر)
+# تنظیمات PostgreSQL برای چابکان (پیشنهادی)
 # DATABASES = {
 #     'default': {
 #         'ENGINE': 'django.db.backends.postgresql',
-#         'NAME': config('DB_NAME', default='shop_db'),
-#         'USER': config('DB_USER', default='shop_user'),
+#         'NAME': config('DB_NAME', default='django_mahmoodi'),
+#         'USER': config('DB_USER', default='django_mahmoodi_user'),
 #         'PASSWORD': config('DB_PASSWORD', default='your_password'),
 #         'HOST': config('DB_HOST', default='localhost'),
 #         'PORT': config('DB_PORT', default='5432'),
 #     }
 # }
 
-# Password validation
-# https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
+# ============================================
+# AUTHENTICATION
+# ============================================
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -107,94 +121,90 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Internationalization
-# https://docs.djangoproject.com/en/6.0/topics/i18n/
+# ============================================
+# INTERNATIONALIZATION
+# ============================================
 
 LANGUAGE_CODE = 'fa-ir'
 TIME_ZONE = 'Asia/Tehran'
 USE_I18N = True
 USE_TZ = True
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.0/howto/static-files/
+# ============================================
+# STATIC & MEDIA FILES
+# ============================================
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# Media files (User uploaded files)
-
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/6.0/ref/settings/#default-auto-field
+# ============================================
+# DEFAULT AUTO FIELD
+# ============================================
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Crispy Forms Settings
+# ============================================
+# CRISPY FORMS
+# ============================================
 
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 
-# Authentication Settings
+# ============================================
+# AUTHENTICATION SETTINGS
+# ============================================
 
 LOGIN_URL = 'shop:login'
 LOGIN_REDIRECT_URL = 'shop:index'
 LOGOUT_REDIRECT_URL = 'shop:index'
 
-# Session Settings (برای سبد خرید)
+# ============================================
+# SESSION SETTINGS
+# ============================================
 
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 SESSION_COOKIE_AGE = 86400  # 24 hours
 SESSION_SAVE_EVERY_REQUEST = True
 
 # ============================================
-# تنظیمات ایمیل (با App Password جدید)
+# EMAIL SETTINGS (برای چابکان)
 # ============================================
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_HOST = 'mail.chabookan.ir'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'mahmoodi.shop1@gmail.com'
-EMAIL_HOST_PASSWORD = 'crpt klue awzh kckr'  # ← کد جدید App Password رو اینجا بذار
-DEFAULT_FROM_EMAIL = 'mahmoodi.shop1@gmail.com'
+EMAIL_HOST_USER = 'info@mahmoodi.shop'
+EMAIL_HOST_PASSWORD = 'xCoNFOnSO7Xk'
+DEFAULT_FROM_EMAIL = 'info@mahmoodi.shop'
 
-# Cache Settings (اختیاری - برای استفاده از Redis)
+# ============================================
+# EMAIL (برای تست در کنسول - در صورت نیاز)
+# ============================================
 
-# CACHES = {
-#     'default': {
-#         'BACKEND': 'django_redis.cache.RedisCache',
-#         'LOCATION': 'redis://127.0.0.1:6379/1',
-#         'OPTIONS': {
-#             'CLIENT_CLASS': 'django_redis.client.DefaultClient',
-#         }
-#     }
-# }
+# اگر میخواید ایمیل در کنسول نمایش داده بشه (برای تست):
+# EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-# Celery Settings (اختیاری - برای پردازش‌های سنگین)
+# ============================================
+# CUSTOM SETTINGS
+# ============================================
 
-# CELERY_BROKER_URL = 'redis://localhost:6379'
-# CELERY_RESULT_BACKEND = 'redis://localhost:6379'
-# CELERY_ACCEPT_CONTENT = ['application/json']
-# CELERY_TASK_SERIALIZER = 'json'
-# CELERY_RESULT_SERIALIZER = 'json'
-# CELERY_TIMEZONE = TIME_ZONE
+# تعداد محصولات در هر صفحه
+PRODUCTS_PER_PAGE = 12
 
-# Django Debug Toolbar (اختیاری - فقط در حالت DEBUG)
+# حداکثر تعداد آیتم در سبد خرید
+MAX_CART_ITEMS = 50
 
-# if DEBUG:
-#     try:
-#         import debug_toolbar
-#
-#         INSTALLED_APPS += ['debug_toolbar']
-#         MIDDLEWARE += ['debug_toolbar.middleware.DebugToolbarMiddleware']
-#         INTERNAL_IPS = ['127.0.0.1']
-#     except ImportError:
-#         pass
+# حداقل موجودی برای اخطار
+LOW_STOCK_THRESHOLD = 5
 
-# Logging Settings (برای ثبت خطاها)
+# ============================================
+# LOGGING (اختیاری)
+# ============================================
 
 LOGGING = {
     'version': 1,
@@ -233,7 +243,7 @@ LOGGING = {
     },
 }
 
-# مطمئن شوید پوشه logs وجود دارد
+# ایجاد پوشه logs در صورت عدم وجود
 LOGS_DIR = BASE_DIR / 'logs'
 if not LOGS_DIR.exists():
     try:
@@ -241,8 +251,11 @@ if not LOGS_DIR.exists():
     except:
         pass
 
-# Security Settings (برای محیط تولید)
+# ============================================
+# SECURITY SETTINGS (برای محیط تولید)
+# ============================================
 
+# برای هاست، این تنظیمات را فعال کنید
 # if not DEBUG:
 #     SECURE_SSL_REDIRECT = True
 #     SESSION_COOKIE_SECURE = True
@@ -253,25 +266,3 @@ if not LOGS_DIR.exists():
 #     SECURE_HSTS_SECONDS = 31536000
 #     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 #     SECURE_HSTS_PRELOAD = True
-
-# Custom Settings (تنظیمات سفارشی پروژه)
-
-# تعداد محصولات در هر صفحه
-PRODUCTS_PER_PAGE = 12
-
-# حداکثر تعداد آیتم در سبد خرید
-MAX_CART_ITEMS = 50
-
-# حداقل موجودی برای اخطار
-LOW_STOCK_THRESHOLD = 5
-
-# تنظیمات پیامک (اختیاری)
-# SMS_BACKEND = 'sendsms.backends.console.SmsBackend'
-
-# تنظیمات درگاه پرداخت (اختیاری)
-# PAYMENT_GATEWAY = {
-#     'ZARINPAL': {
-#         'MERCHANT_ID': config('ZARINPAL_MERCHANT_ID', default=''),
-#         'SANDBOX': DEBUG,
-#     }
-# }
